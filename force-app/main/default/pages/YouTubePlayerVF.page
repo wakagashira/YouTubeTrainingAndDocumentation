@@ -1,0 +1,44 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" cache="false" docType="html-5.0">
+  <html>
+    <head>
+      <meta charset="utf-8"/>
+      <meta name="viewport" content="width=device-width, initial-scale=1"/>
+      <script src="https://www.youtube.com/iframe_api"></script>
+      <script>
+        var player;
+        var startedSent = false;
+        function onYouTubeIframeAPIReady() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var videoId = params.get('vid');
+            player = new YT.Player('player', {
+              videoId: videoId,
+              events: { 'onStateChange': onPlayerStateChange }
+            });
+          } catch (e) {}
+        }
+        function onPlayerStateChange(event) {
+          try {
+            if (event && event.data === YT.PlayerState.PLAYING && !startedSent) {
+              startedSent = true;
+              var vid = (player && player.getVideoData) ? player.getVideoData().video_id : null;
+              parent.postMessage(JSON.stringify({ event: 'videoPlaying', videoId: vid }), '*');
+            }
+            if (event && event.data === YT.PlayerState.ENDED) {
+              var vid = (player && player.getVideoData) ? player.getVideoData().video_id : null;
+              parent.postMessage(JSON.stringify({ event: 'videoEnd', videoId: vid }), '*');
+            }
+          } catch (e) {}
+        }
+      </script>
+      <style>
+        html, body { margin:0; padding:0; height:100%; }
+        #wrap { position:relative; padding-top:56.25%; }
+        #player { position:absolute; top:0; left:0; width:100%; height:100%; }
+      </style>
+    </head>
+    <body>
+      <div id="wrap"><div id="player"></div></div>
+    </body>
+  </html>
+</apex:page>
